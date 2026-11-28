@@ -21,3 +21,35 @@
     vertical-align: middle;
     margin-top: 50px;
 }
+
+.inputs-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    height: 60%;
+}
+
+.button-wrapper {
+    display:flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+button {    
+    width: 50%;
+    height: 50px;
+    margin-top: 20px;
+    color: aliceblue;
+    font-family: Montserrat;
+    font-weight: 700;
+    font-style: Bold;
+    font-size: 28px;
+    text-box-trim: NONE;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+    vertical-align: middle;
+    border-radius: 10px;
+    background-color: rgb(67, 67, 67);
+    cursor: pointer;
+}
