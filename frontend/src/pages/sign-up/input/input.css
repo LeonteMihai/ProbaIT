@@ -1,9 +1,10 @@
 .input-wrapper {
     height: 50px;
-    width: 100%;
     display: flex;
     justify-content: space-around;
     border-bottom: 2px solid white;
+    width: 80%;
+    margin-inline: auto;
 }
 
 input {
@@ -11,8 +12,14 @@ input {
     width: 80%;
     background: none;
     border: 0;
+    color:white;
 }
 
 img {
-    height: 80%;
+    height: 50%;
+}
+
+input::placeholder {
+  color: white;
+  opacity: 1;
 }
