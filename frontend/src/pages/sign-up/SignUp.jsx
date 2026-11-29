@@ -5,7 +5,6 @@ import nameImage from "../../assets/fullnameicon.png"
 import phoneImage from "../../assets/phone.png"
 import mailImage from "../../assets/mail.png"
 import lockImage from "../../assets/lock.png"
-import testosul from "../../assets/testosul.png"
 import { useState } from "react"
 
 
@@ -40,10 +39,6 @@ export default function SignUpPage() {
     return (
     
     <div className="signup-layout">
-        <div className="testosul">
-                <img src = {testosul}></img>
-        </div>
-        
         <div className="signup-container">
             <div className="title-wrapper">
                 <p>
@@ -75,7 +70,6 @@ export default function SignUpPage() {
                 </button>
             </div>
         </div>
-        <div className="signup-spacer" aria-hidden="true"></div>
     </div>
         
         

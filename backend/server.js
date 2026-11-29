@@ -23,16 +23,48 @@ const userSchema = new mongoose.Schema({
 
 const userModel = new mongoose.model('users', userSchema);
 
-app.post("/user-post", (req,res)=>{
-    userModel.create({
-        nume: req.body.name,
-        parola: req.body.parola,
-        email: req.body.email,
-        telefon: req.body.telefon
-    });
+app.post("/user-post", async (req,res)=>{
+    try {
+        await userModel.create({
+            nume: req.body.nume,
+            parola: req.body.parola,
+            email: req.body.email?.trim().toLowerCase(),
+            telefon: req.body.telefon
+        });
 
-    res.status(200).send()
+        res.status(200).send()
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: "Eroare la crearea utilizatorului" });
+    }
+})
 
+app.post("/user-login", async (req,res)=>{
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+        const parola = req.body.parola;
+
+        if (!email || !parola) {
+            return res.status(400).json({ message: "E-mail sau parola gresita" });
+        }
+
+        const user = await userModel.findOne({
+            email: email,
+            parola: parola
+        });
+
+        if (!user) {
+            return res.status(401).json({ message: "E-mail sau parola gresita" });
+        }
+
+        res.status(200).json({
+            message: "Autentificare reusita",
+            nume: user.nume
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: "Eroare la autentificare" });
+    }
 })
 
 app.listen(PORT, ()=>

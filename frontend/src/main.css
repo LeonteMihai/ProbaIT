@@ -161,8 +161,68 @@ code {
 }
 
 .page-content {
+  position: relative;
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.auth-background {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.auth-testosul {
+  position: absolute;
+  left: calc(50% - 570px);
+  top: 50%;
+  transform: translateY(-62%);
+  z-index: 1;
+}
+
+.auth-testosul img {
+  width: 320px;
+  height: auto;
+  display: block;
+}
+
+.auth-group {
+  position: absolute;
+  left: calc(50% + 180px);
+  top: 50%;
+  width: 480px;
+  transform: translateY(-40%);
+  z-index: 1;
+}
+
+.auth-group img,
+.auth-layer img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.auth-layer {
+  position: absolute;
+  left: calc(50% - 720px);
+  bottom: -20px;
+  width: 900px;
+  z-index: 1;
+}
+
+.page-content > :not(.auth-background) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 1100px) {
+  .auth-testosul,
+  .auth-group,
+  .auth-layer {
+    opacity: 0.35;
+  }
 }

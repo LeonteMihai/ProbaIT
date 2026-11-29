@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
 .signup-layout{
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -11,12 +12,14 @@
 }
 
 .signup-container {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
     height: 600px;
     width: 500px;
-    background-color: blue;
+    background-color: #2B4ED6;
     border-radius: 10%;
 }
 
@@ -64,23 +67,4 @@ button {
     border-radius: 10px;
     background-color: rgb(67, 67, 67);
     cursor: pointer;
-}
-
-.testosul {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    justify-content: flex-end;
-    transform: translateY(-80px)
-}
-
-.testosul img {
-    max-width: 320px;
-    max-height: 500px;
-}
-
-.signup-spacer {
-    display: flex;
-    flex: 1;
-    min-width: 0;
 }
