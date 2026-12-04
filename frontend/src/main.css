@@ -117,6 +117,8 @@ code {
 }
 
 .navbar {
+  position: relative;
+  z-index: 3;
   background-color: #2B4ED6;
   border-bottom-right-radius:15px; 
   border-bottom-left-radius:15px; 
@@ -130,16 +132,22 @@ code {
 
 .navbar-brand,
 .navbar-links {
-  width: 86;
-  height: 38;
-  top: 33px;
-  left: 39px;
   opacity: 1;
   font-family: Montserrat;
   color: white;
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.navbar-brand {
+  width: auto;
+  height: auto;
+}
+
+.navbar-links {
+  width: auto;
+  height: auto;
 }
 
 .navbar-brand img {
@@ -149,15 +157,34 @@ code {
 }
 
 .navbar-links a {
-  float: right;
   color: inherit;
   text-decoration: none;
+}
+
+.navbar-links button {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px 10px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.navbar-links button:disabled {
+  cursor: wait;
 }
 
 .navbar-links a.active {
   border: 2px solid white;
   border-radius: 6px;
   padding: 6px 10px;
+}
+
+.navbar-toggle {
+  display: none;
 }
 
 .page-content {
@@ -224,5 +251,84 @@ code {
   .auth-group,
   .auth-layer {
     opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    padding: 10px 16px;
+  }
+
+  .navbar-brand img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 9px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .navbar-toggle span {
+    display: block;
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: white;
+  }
+
+  .navbar-links {
+    display: none;
+    position: absolute;
+    top: calc(100% - 2px);
+    right: 12px;
+    min-width: 150px;
+    padding: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    border-radius: 0 0 12px 12px;
+    background-color: #2B4ED6;
+    box-shadow: 0 8px 16px rgb(0 0 0 / 18%);
+  }
+
+  .navbar-links.mobile-menu-open {
+    display: flex;
+  }
+
+  .navbar-links a,
+  .navbar-links button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .navbar-links a.active,
+  .navbar-links.home-navbar-links a.active {
+    padding: 6px 8px;
+    border: 2px solid white;
+    border-radius: 6px;
+  }
+
+  .page-content {
+    align-items: flex-start;
+    padding: 28px 16px;
+    box-sizing: border-box;
+  }
+
+  .auth-testosul,
+  .auth-group,
+  .auth-layer {
+    display: none;
   }
 }

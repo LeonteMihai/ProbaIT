@@ -7,7 +7,8 @@
     margin-inline: auto;
 }
 
-input {
+
+.input-wrapper input {
     height: 50%;
     width: 80%;
     background: none;
@@ -15,11 +16,11 @@ input {
     color:white;
 }
 
-img {
+.input-wrapper img {
     height: 50%;
 }
 
-input::placeholder {
+.input-wrapper input::placeholder {
   color: white;
   opacity: 1;
 }

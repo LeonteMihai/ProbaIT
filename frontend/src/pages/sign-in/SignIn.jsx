@@ -4,8 +4,9 @@ import Inputul from "../sign-up/input/input.jsx"
 import mailImage from "../../assets/mail.png"
 import lockImage from "../../assets/lock.png"
 import { useState } from "react"
+import { Link } from "react-router-dom"
 
-export default function SignInPage() {
+export default function SignInPage({ onLogin }) {
     const [rememberemail, setRememberEmail] = useState('');
     const [rememberpassword, setRememberPassword] = useState('');
     const [loginError, setLoginError] = useState('');
@@ -32,8 +33,8 @@ export default function SignInPage() {
                 return;
             }
 
-            console.log(data);
-        } catch (error) {
+            onLogin(data.sessionId)
+        } catch {
             setLoginError('E-mail sau parola gresita');
         }
     }
@@ -45,8 +46,8 @@ export default function SignInPage() {
                     <p>Bine ai revenit!</p>
                 </div>
                 <div className="signin-inputs">
-                    <Inputul text="E-mail" image={mailImage} setThing={setRememberEmail} />
-                    <Inputul text="Password" image={lockImage} setThing={setRememberPassword} />
+                    <Inputul text="E-mail" image={mailImage} setThing={setRememberEmail} type="email" />
+                    <Inputul text="Password" image={lockImage} setThing={setRememberPassword} type="password" />
                 </div>
                 <div className="signin-button">
                     <button onClick={handleSignIn}>
@@ -60,12 +61,12 @@ export default function SignInPage() {
                 )}
                 <div className="after-login">
                     <div className="forgot-password">
-                        <a>Forgot password</a>
+                        <Link to="/forgot-password">Forgot password</Link>
                     </div>
                     <div className="no-account">
                         <p>
                             No account? Press here to
-                            <a> sign up</a>
+                            <Link to="/signup"> sign up</Link>
                         </p>
                     </div>
                 </div>

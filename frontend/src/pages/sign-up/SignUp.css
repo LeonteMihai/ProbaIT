@@ -9,6 +9,8 @@
     width:100%;
     gap:0px;
     flex-direction: row;
+    padding: 24px;
+    box-sizing: border-box;
 }
 
 .signup-container {
@@ -17,10 +19,12 @@
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
-    height: 600px;
-    width: 500px;
+    box-sizing: border-box;
+    min-height: 600px;
+    width: min(500px, 100%);
+    padding: 0 24px 24px;
     background-color: #2B4ED6;
-    border-radius: 10%;
+    border-radius: 32px;
 }
 
 .title-wrapper {
@@ -40,9 +44,12 @@
 .inputs-wrapper {
     display: flex;
     flex-direction: column;
-    justify-content: space-around;
-    height: 60%;
+    justify-content: flex-start;
+    gap: 18px;
+    height: auto;
+    margin: 28px 0;
 }
+
 
 .button-wrapper {
     display:flex;
@@ -50,7 +57,15 @@
     align-items: flex-start;
 }
 
-button {    
+.signup-error {
+    color: #ffb3b3;
+    font-family: Montserrat;
+    font-size: 14px;
+    text-align: center;
+    margin: 8px 20px;
+}
+
+.button-wrapper button {
     width: 50%;
     height: 50px;
     margin-top: 20px;
@@ -67,4 +82,26 @@ button {
     border-radius: 10px;
     background-color: rgb(67, 67, 67);
     cursor: pointer;
+}
+
+.button-wrapper button:disabled {
+    cursor: wait;
+}
+
+@media (max-width: 520px) {
+    .signup-container {
+        min-height: 0;
+        padding: 0 18px 24px;
+        border-radius: 24px;
+    }
+
+    .title-wrapper {
+        margin-top: 32px;
+        font-size: 23px;
+    }
+
+    .button-wrapper button {
+        width: 100%;
+        font-size: 22px;
+    }
 }

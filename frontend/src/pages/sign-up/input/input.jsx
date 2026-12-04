@@ -1,7 +1,7 @@
 import "./input.css"
 
 export default function Inputul(props){
-    const {text, image,setThing} = props
+    const {text, image, setThing, type = "text"} = props
 
     const handleChange = (e)=> {
         setThing(e.target.value);
@@ -9,10 +9,8 @@ export default function Inputul(props){
 
     return(
         <div className="input-wrapper">
-            <img src={image} />
-            <input type="text" placeholder={text} onChange={handleChange}>
-
-            </input>
+            <img src={image} alt="" />
+            <input type={type} placeholder={text} onChange={handleChange} />
 
         </div>
     )

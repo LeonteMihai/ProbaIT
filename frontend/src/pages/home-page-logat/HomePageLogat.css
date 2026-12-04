@@ -1,0 +1,12 @@
+.home-page-logat {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.home-logout-error {
+    color: #a00000;
+    font-family: Montserrat, sans-serif;
+}
