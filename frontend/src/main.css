@@ -332,3 +332,14 @@ code {
     display: none;
   }
 }
+
+.page-content.logged-home-content {
+  flex: 0 0 calc(100svh - 80px);
+}
+
+@media (max-width: 640px) {
+  .page-content.logged-home-content {
+    flex-basis: calc(100svh - 60px);
+    padding: 0;
+  }
+}

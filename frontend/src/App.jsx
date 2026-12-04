@@ -113,7 +113,7 @@ function App() {
 
       </nav>
 
-      <main className='page-content'>
+      <main className={`page-content${isLoggedHome ? ' logged-home-content' : ''}`}>
         <div className="auth-background" aria-hidden="true">
           <div className="auth-testosul">
             <img src={testosul} alt="" />
@@ -146,6 +146,12 @@ function App() {
         </Routes>
 
       </main>
+
+      {isLoggedHome && sessionId && (
+        <section className="home-below">
+          <p>Ai intrat in cont! Hatz cu vlog</p>
+        </section>
+      )}
 
     </div>
   )
