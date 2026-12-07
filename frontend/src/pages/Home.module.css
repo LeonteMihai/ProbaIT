@@ -1,0 +1,178 @@
+/* Sizes follow the 1920px wide design and scale with the viewport width */
+
+.home {
+    overflow: hidden;
+}
+
+.hero {
+    position: relative;
+    height: 48vw;
+    min-height: 22rem;
+}
+
+.frame {
+    position: absolute;
+    inset: 1.8vw 2vw 1.8vw 2vw;
+    background: url("../assets/bare.png") center / 100% 100% no-repeat;
+}
+
+.hero img,
+.lower img {
+    position: absolute;
+    pointer-events: none;
+}
+
+.heroTurtle {
+    left: 9vw;
+    top: 3vw;
+    width: 26vw;
+}
+
+.heroCharacters {
+    left: 0;
+    bottom: 0;
+    width: 68vw;
+}
+
+.heroPhone {
+    right: -3vw;
+    top: 3vw;
+    width: 36vw;
+}
+
+.logo {
+    position: absolute;
+    left: 50%;
+    top: 9vw;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo img {
+    position: static;
+    width: 13vw;
+}
+
+.logo h1 {
+    margin-top: 1vw;
+    font-family: "Finger Paint", cursive;
+    font-weight: 400;
+    font-size: 7vw;
+    line-height: 1;
+    color: var(--c-black);
+}
+
+.band {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 9.5vw;
+    padding: 1.5rem 1rem;
+    background-color: var(--c-blue);
+    color: var(--c-white);
+}
+
+.band p {
+    max-width: 52rem;
+    text-align: center;
+    font-size: clamp(1.25rem, 2.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.lower {
+    position: relative;
+    height: 46vw;
+    min-height: 20rem;
+}
+
+.lowerPhone {
+    left: 10vw;
+    top: 4vw;
+    width: 32vw;
+    transform: scaleX(-1) rotate(-6deg);
+}
+
+.lowerTurtle {
+    left: 46vw;
+    top: 2vw;
+    width: 26vw;
+}
+
+.lowerCharacters {
+    left: 76vw;
+    bottom: 0;
+    width: 68vw;
+}
+
+.footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Mobile: portrait layout from the 440px design */
+@media (max-width: 575.98px) {
+    .hero {
+        height: 160vw;
+    }
+
+    .frame {
+        inset: 3vw 3vw 6vw 3vw;
+    }
+
+    .heroTurtle {
+        left: 0;
+        top: 4vw;
+        width: 44vw;
+    }
+
+    .heroCharacters {
+        left: -4vw;
+        width: 150vw;
+    }
+
+    .heroPhone {
+        right: -6vw;
+        top: 62vw;
+        width: 36vw;
+    }
+
+    .logo {
+        top: 50vw;
+    }
+
+    .logo img {
+        width: 30vw;
+    }
+
+    .logo h1 {
+        font-size: 14vw;
+    }
+
+    .lower {
+        height: 130vw;
+    }
+
+    .lowerPhone {
+        left: -6vw;
+        top: 12vw;
+        width: 54vw;
+    }
+
+    .lowerTurtle {
+        left: 50vw;
+        top: 4vw;
+        width: 44vw;
+    }
+
+    .lowerCharacters {
+        left: 80vw;
+        width: 150vw;
+    }
+}

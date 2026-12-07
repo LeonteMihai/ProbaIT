@@ -1,0 +1,171 @@
+/* Shared by VlogAddModal and VlogInfoModal */
+
+.modal {
+    width: min(74rem, 100%);
+    padding: 1.25rem 2.5rem 2rem 1.25rem;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: start;
+}
+
+.media {
+    min-height: 36rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background-color: var(--c-blue-light);
+    box-shadow: var(--shadow);
+}
+
+.mediaSmall {
+    min-height: 19rem;
+    padding: 0;
+    overflow: hidden;
+}
+
+.preview {
+    display: block;
+    width: 100%;
+    max-height: 28rem;
+    border-radius: 1rem;
+    background-color: #000;
+}
+
+.mediaSmall .preview {
+    height: 19rem;
+    max-height: none;
+    border-radius: 0;
+    background-color: var(--c-blue-light);
+}
+
+.upload {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .3rem 1.1rem;
+    border: 1px solid var(--c-white);
+    border-radius: .6rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+.upload:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.clip::before {
+    -webkit-mask-image: url("../assets/icons/paperclip.svg");
+    mask-image: url("../assets/icons/paperclip.svg");
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+    padding: 2.5rem 1.5rem 0 0;
+}
+
+.field {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0 1rem .6rem;
+    border-bottom: 1.5px solid var(--c-white);
+    font-size: 1.85rem;
+    font-weight: 500;
+}
+
+.field > span:first-child {
+    flex-shrink: 0;
+}
+
+.field:focus-within {
+    border-bottom-color: var(--c-focus);
+}
+
+.field input,
+.field textarea {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--c-white);
+    font-size: 1.25rem;
+    font-weight: 600;
+    resize: vertical;
+}
+
+.field input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.value {
+    min-width: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.action {
+    align-self: center;
+    width: min(24rem, 100%);
+    margin-top: 1.5rem;
+    font-size: 2.1rem;
+    padding: .3em 1em;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+@media (max-width: 767.98px) {
+    .modal {
+        padding: 3rem 1.25rem 1.5rem;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+
+    .media {
+        min-height: 14rem;
+    }
+
+    .mediaSmall,
+    .mediaSmall .preview {
+        min-height: 0;
+        height: 12rem;
+    }
+
+    .fields {
+        gap: 1.75rem;
+        padding: 0;
+    }
+
+    .field {
+        font-size: 1.25rem;
+        padding: 0 .25rem .5rem;
+    }
+
+    .field input,
+    .field textarea,
+    .value {
+        font-size: 1rem;
+    }
+
+    .action {
+        font-size: 1.5rem;
+    }
+}

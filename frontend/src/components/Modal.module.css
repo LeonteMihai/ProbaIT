@@ -1,0 +1,54 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* :where() keeps these defaults at zero specificity, so the className each dialog passes always wins */
+:where(.content) {
+    position: relative;
+    width: min(74rem, 100%);
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
+    padding: 2rem;
+    border-radius: 3rem;
+    background-color: var(--c-blue);
+    color: var(--c-white);
+    box-shadow: 0 .5rem 2rem rgba(0, 0, 0, 0.45);
+}
+
+.close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.75rem;
+    z-index: 1;
+    font-size: 2.25rem;
+    color: var(--c-black);
+}
+
+.close:hover {
+    color: var(--c-white);
+}
+
+.xmark::before {
+    -webkit-mask-image: url("../assets/icons/xmark.svg");
+    mask-image: url("../assets/icons/xmark.svg");
+}
+
+@media (max-width: 575.98px) {
+    :where(.content) {
+        padding: 1.25rem;
+        border-radius: 2rem;
+    }
+
+    .close {
+        top: .75rem;
+        right: 1rem;
+        font-size: 1.75rem;
+    }
+}

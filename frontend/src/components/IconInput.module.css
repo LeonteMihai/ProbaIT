@@ -1,0 +1,56 @@
+.wrapper {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 0 .75rem .6rem;
+    border-bottom: 1.5px solid var(--c-white);
+    color: var(--c-white);
+}
+
+.wrapper:hover {
+    border-bottom-color: var(--c-gray);
+}
+
+.wrapper:focus-within {
+    border-bottom-color: var(--c-focus);
+}
+
+.icon {
+    font-size: 2rem;
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--c-white);
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.input::placeholder {
+    color: var(--c-white);
+    opacity: 1;
+}
+
+.email::before {
+    -webkit-mask-image: url("../assets/icons/email.svg");
+    mask-image: url("../assets/icons/email.svg");
+}
+
+.lock::before {
+    -webkit-mask-image: url("../assets/icons/lock.svg");
+    mask-image: url("../assets/icons/lock.svg");
+}
+
+.phone::before {
+    -webkit-mask-image: url("../assets/icons/phone.svg");
+    mask-image: url("../assets/icons/phone.svg");
+}
+
+.user::before {
+    -webkit-mask-image: url("../assets/icons/user.svg");
+    mask-image: url("../assets/icons/user.svg");
+}

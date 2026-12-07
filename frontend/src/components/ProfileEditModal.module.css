@@ -1,0 +1,32 @@
+.modal {
+    width: min(40rem, 100%);
+    padding: 3rem 4rem 2.5rem;
+    border-radius: var(--radius-lg);
+}
+
+.title {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    margin-top: 2.5rem;
+}
+
+.btn {
+    align-self: center;
+    width: min(18rem, 100%);
+    margin-top: 1rem;
+    font-size: 2rem;
+    padding: .2em 1em;
+}
+
+@media (max-width: 575.98px) {
+    .modal {
+        padding: 3rem 1.5rem 2rem;
+    }
+}

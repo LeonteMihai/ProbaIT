@@ -1,0 +1,175 @@
+.page {
+    position: relative;
+    flex-grow: 1;
+    overflow: hidden;
+    padding: 2.5rem 4vw 3rem;
+}
+
+.phone {
+    position: absolute;
+    right: -2vw;
+    top: 3.5vw;
+    width: 36vw;
+    pointer-events: none;
+}
+
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(47rem, 100%);
+    margin: 3rem auto 0;
+    padding: .4rem 1.5rem .4rem 1.75rem;
+    border: 2px solid var(--c-dark);
+    border-radius: 2.5rem;
+    background-color: var(--c-gray);
+}
+
+.search:focus-within {
+    border-color: var(--c-blue);
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 1.9rem;
+    color: var(--c-black);
+}
+
+.search input::placeholder {
+    color: #4a4a4a;
+}
+
+.searchIcon {
+    font-size: 2.1rem;
+    color: var(--c-dark);
+}
+
+.searchIcon::before {
+    -webkit-mask-image: url("../assets/icons/magnifying-glass.svg");
+    mask-image: url("../assets/icons/magnifying-glass.svg");
+}
+
+.columns {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 2.75rem;
+    align-items: start;
+    margin-top: 6rem;
+}
+
+.panel {
+    padding: 4rem 3.75rem 4rem;
+    border-radius: 3rem;
+    background-color: var(--c-blue);
+    color: var(--c-white);
+    box-shadow: var(--shadow);
+}
+
+.best {
+    padding: 2.25rem 2.5rem 3rem;
+    background-color: var(--c-navy);
+}
+
+.panelTitle {
+    text-align: center;
+    font-size: 3.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.best .panelTitle {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 2.5rem 0 2rem;
+}
+
+.empty {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 500;
+    opacity: .85;
+}
+
+@media (max-width: 1199.98px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        margin-top: 4rem;
+    }
+
+    .panel,
+    .best {
+        padding: 2.5rem 2rem 3rem;
+    }
+
+    .panelTitle,
+    .best .panelTitle {
+        font-size: 2.4rem;
+        margin-bottom: 2rem;
+    }
+
+    .toolbar {
+        margin-top: -1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .page {
+        padding: 1rem .75rem 2rem;
+    }
+
+    .phone {
+        width: 45vw;
+        right: -15vw;
+        top: 30%;
+    }
+
+    .search {
+        margin-top: 0;
+        padding: .25rem 1rem .25rem 1.25rem;
+    }
+
+    .search input {
+        font-size: 1.4rem;
+    }
+
+    .searchIcon {
+        font-size: 1.6rem;
+    }
+
+    .columns {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+        margin-top: 2.5rem;
+    }
+
+    /* Most liked comes first on mobile */
+    .best {
+        order: -1;
+    }
+
+    .panel,
+    .best {
+        padding: 1.75rem .5rem 1.5rem;
+        border-radius: 2.25rem;
+    }
+
+    .panelTitle,
+    .best .panelTitle {
+        font-size: 2.2rem;
+        margin-bottom: 1rem;
+    }
+
+    .toolbar {
+        margin: 0 1rem 1rem;
+    }
+}

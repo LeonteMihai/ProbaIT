@@ -1,0 +1,138 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    min-width: 0;
+    color: var(--c-white);
+}
+
+.thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background-color: var(--c-gray);
+    box-shadow: 0 0 1.25rem rgba(255, 255, 255, 0.35);
+}
+
+.thumb video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+/* .thumb .play outranks the global i.svg_mask rule, which sets position: relative */
+.thumb .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-45%, -50%);
+    font-size: 3.25rem;
+    color: var(--c-black);
+    filter: drop-shadow(0 0 .2rem rgba(255, 255, 255, 0.7));
+}
+
+.thumb .play::before {
+    -webkit-mask-image: url("../assets/icons/play.svg");
+    mask-image: url("../assets/icons/play.svg");
+}
+
+.thumb:hover .play {
+    transform: translate(-45%, -50%) scale(1.1);
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+}
+
+/* Feed card */
+
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.title {
+    min-width: 0;
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+.compact .title {
+    font-size: 1.25rem;
+}
+
+.compact .like {
+    font-size: 1.4rem;
+}
+
+.views {
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+/* Profile card */
+
+.mine {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.mineTitle {
+    font-size: 1.35rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.dots {
+    font-size: 1.3rem;
+    padding: .1rem;
+}
+
+.dotsIcon::before {
+    -webkit-mask-image: url("../assets/icons/dots.svg");
+    mask-image: url("../assets/icons/dots.svg");
+}
+
+.mineViews {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.playSolid {
+    font-size: 1.1rem;
+}
+
+.playSolid::before {
+    -webkit-mask-image: url("../assets/icons/play-solid.svg");
+    mask-image: url("../assets/icons/play-solid.svg");
+}

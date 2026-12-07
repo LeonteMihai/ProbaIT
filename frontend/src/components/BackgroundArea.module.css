@@ -1,0 +1,67 @@
+.root {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: calc(100svh - var(--header-height));
+}
+
+.bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.turtle {
+    position: absolute;
+    left: 9vw;
+    top: 3.5vw;
+    width: 26vw;
+}
+
+.characters {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 68vw;
+}
+
+.phone {
+    position: absolute;
+    right: -2vw;
+    top: 3.5vw;
+    width: 36vw;
+}
+
+.page {
+    position: relative;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+}
+
+@media (max-width: 575.98px) {
+    .turtle {
+        left: 0;
+        top: 1rem;
+        width: 44vw;
+    }
+
+    .characters {
+        width: 150vw;
+        left: -10vw;
+    }
+
+    .phone {
+        right: -12vw;
+        top: 45%;
+        width: 40vw;
+    }
+
+    .page {
+        align-items: flex-start;
+        padding: 1.5rem .75rem;
+    }
+}

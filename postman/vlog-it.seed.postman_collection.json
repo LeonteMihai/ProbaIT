@@ -1,0 +1,3094 @@
+{
+  "info": {
+    "name": "Vlog IT - date demo",
+    "description": "Umple baza cu date de prezentare prin API: 4 conturi, 6 vloguri cu clipuri reale, like-uri, vizualizări, comentarii, abonări și o poză de profil.\n\nSe rulează cu Run collection, în ordinea din listă. Se poate rula de mai multe ori: fiecare cerere verifică întâi dacă datele ei există și, dacă da, se sare.\n\nToate conturile au parola din variabila `password` (Demo12345). Contul de prezentare este demo@vlogit.test.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "0. Server",
+      "item": [
+        {
+          "name": "Server pornit",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Verifică dacă backend-ul răspunde. Dacă pică, pornește backend-ul (`npm run dev` în `backend`) și rulează din nou."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('backend-ul răspunde', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Conturi",
+      "item": [
+        {
+          "name": "Cont xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nume\": \"xXxL0rDm4k3rxXx\",\n  \"telefon\": \"0712345678\",\n  \"email\": \"demo@vlogit.test\",\n  \"parola\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creează contul demo@vlogit.test. Dacă există deja dintr-o rulare anterioară (409), face login și păstrează tokenul în `token_demo`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const saveUser = (data) => {",
+                  "    pm.collectionVariables.set('token_demo', data.token);",
+                  "    pm.collectionVariables.set('userId_demo', data.user.id);",
+                  "};",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('cont creat', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "    saveUser(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "    pm.sendRequest({",
+                  "        url: base + '/api/user/login',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ email: body.email, parola: body.parola }) }",
+                  "    }, (err, res) => {",
+                  "        pm.test('contul exista deja, login reusit', () => {",
+                  "            pm.expect(err).to.equal(null);",
+                  "            pm.expect(res.code).to.equal(200);",
+                  "        });",
+                  "        if (!err && res.code === 200) saveUser(res.json());",
+                  "    });",
+                  "} else {",
+                  "    pm.test('cont creat', () => pm.expect.fail(pm.response.text()));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cont Raffa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nume\": \"Raffa\",\n  \"telefon\": \"0722345678\",\n  \"email\": \"raffa@vlogit.test\",\n  \"parola\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creează contul raffa@vlogit.test. Dacă există deja dintr-o rulare anterioară (409), face login și păstrează tokenul în `token_raffa`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const saveUser = (data) => {",
+                  "    pm.collectionVariables.set('token_raffa', data.token);",
+                  "    pm.collectionVariables.set('userId_raffa', data.user.id);",
+                  "};",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('cont creat', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "    saveUser(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "    pm.sendRequest({",
+                  "        url: base + '/api/user/login',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ email: body.email, parola: body.parola }) }",
+                  "    }, (err, res) => {",
+                  "        pm.test('contul exista deja, login reusit', () => {",
+                  "            pm.expect(err).to.equal(null);",
+                  "            pm.expect(res.code).to.equal(200);",
+                  "        });",
+                  "        if (!err && res.code === 200) saveUser(res.json());",
+                  "    });",
+                  "} else {",
+                  "    pm.test('cont creat', () => pm.expect.fail(pm.response.text()));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cont Hampi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nume\": \"Hampi\",\n  \"telefon\": \"0732345678\",\n  \"email\": \"hampi@vlogit.test\",\n  \"parola\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creează contul hampi@vlogit.test. Dacă există deja dintr-o rulare anterioară (409), face login și păstrează tokenul în `token_hampi`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const saveUser = (data) => {",
+                  "    pm.collectionVariables.set('token_hampi', data.token);",
+                  "    pm.collectionVariables.set('userId_hampi', data.user.id);",
+                  "};",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('cont creat', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "    saveUser(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "    pm.sendRequest({",
+                  "        url: base + '/api/user/login',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ email: body.email, parola: body.parola }) }",
+                  "    }, (err, res) => {",
+                  "        pm.test('contul exista deja, login reusit', () => {",
+                  "            pm.expect(err).to.equal(null);",
+                  "            pm.expect(res.code).to.equal(200);",
+                  "        });",
+                  "        if (!err && res.code === 200) saveUser(res.json());",
+                  "    });",
+                  "} else {",
+                  "    pm.test('cont creat', () => pm.expect.fail(pm.response.text()));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cont Victoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nume\": \"Victoria\",\n  \"telefon\": \"0742345678\",\n  \"email\": \"victoria@vlogit.test\",\n  \"parola\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creează contul victoria@vlogit.test. Dacă există deja dintr-o rulare anterioară (409), face login și păstrează tokenul în `token_victoria`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const saveUser = (data) => {",
+                  "    pm.collectionVariables.set('token_victoria', data.token);",
+                  "    pm.collectionVariables.set('userId_victoria', data.user.id);",
+                  "};",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('cont creat', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "    saveUser(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "    pm.sendRequest({",
+                  "        url: base + '/api/user/login',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ email: body.email, parola: body.parola }) }",
+                  "    }, (err, res) => {",
+                  "        pm.test('contul exista deja, login reusit', () => {",
+                  "            pm.expect(err).to.equal(null);",
+                  "            pm.expect(res.code).to.equal(200);",
+                  "        });",
+                  "        if (!err && res.code === 200) saveUser(res.json());",
+                  "    });",
+                  "} else {",
+                  "    pm.test('cont creat', () => pm.expect.fail(pm.response.text()));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poza de profil pentru xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/avatar-demo.png"
+                }
+              ]
+            },
+            "description": "Urcă țestoasa ca poză de profil. Se sare dacă contul are deja poză."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/user/get', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().user.avatarUploadId) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('poza a fost urcata', () => pm.expect(pm.response.json().user.avatarUploadId).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Vloguri",
+      "item": [
+        {
+          "name": "Ședința generală IT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/sedinta-generala.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Ședința generală IT",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Ce am stabilit pentru semestrul acesta.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "IT, SEDINTA",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui Victoria, cu clipul `seed-media/sedinta-generala.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_sedinta`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Ședința generală IT\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_victoria') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_sedinta', existing.id);",
+                  "        pm.collectionVariables.set('created_sedinta', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_sedinta', created.vlog.id);",
+                  "pm.collectionVariables.set('created_sedinta', 'true');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Țestoasa testează tastaturi",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/testoasa-review.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Țestoasa testează tastaturi",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Mascota departamentului încearcă trei tastaturi mecanice.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "IT, Review",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui xXxL0rDm4k3rxXx, cu clipul `seed-media/testoasa-review.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_review`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Țestoasa testează tastaturi\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_review', existing.id);",
+                  "        pm.collectionVariables.set('created_review', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_review', created.vlog.id);",
+                  "pm.collectionVariables.set('created_review', 'true');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assessment Center Vlog IT #1",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/assessment-center.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Assessment Center Vlog IT #1",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Seara de Assessment Center cu toată echipa de IT.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "IT, SEDINTA",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui xXxL0rDm4k3rxXx, cu clipul `seed-media/assessment-center.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_assessment`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Assessment Center Vlog IT #1\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_assessment', existing.id);",
+                  "        pm.collectionVariables.set('created_assessment', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_assessment', created.vlog.id);",
+                  "pm.collectionVariables.set('created_assessment', 'true');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Evrika Vlog IT #2",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/evrika.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Evrika Vlog IT #2",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Am fost la Evrika și am făcut un selfie de grup.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "IT",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui xXxL0rDm4k3rxXx, cu clipul `seed-media/evrika.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_evrika`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Evrika Vlog IT #2\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_evrika', existing.id);",
+                  "        pm.collectionVariables.set('created_evrika', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_evrika', created.vlog.id);",
+                  "pm.collectionVariables.set('created_evrika', 'true');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/raffa-hampi-maraton.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Raffa & Hampi vs Usain Bolt Vlog IT #66",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Raffa și Hampi aleargă la maraton. Usain Bolt nu a confirmat prezența.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "IT, SPORT, Raffa, Hampi",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui Raffa, cu clipul `seed-media/raffa-hampi-maraton.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_maraton`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Raffa & Hampi vs Usain Bolt Vlog IT #66\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_raffa') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_maraton', existing.id);",
+                  "        pm.collectionVariables.set('created_maraton', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_maraton', created.vlog.id);",
+                  "pm.collectionVariables.set('created_maraton', 'true');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "add"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "seed-media/workshop.mp4"
+                },
+                {
+                  "key": "title",
+                  "value": "Vlog IT de la workshop",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Workshop cu jocuri, întrebări și o țestoasă de pluș pe catedră.",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "Workshop, IT, Victoria",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Vlog al lui Victoria, cu clipul `seed-media/workshop.mp4`. Dacă autorul are deja un vlog cu acest titlu, cererea se sare și se păstrează id-ul existent în `vlog_workshop`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const title = \"Vlog IT de la workshop\";",
+                  "pm.sendRequest({ url: base + '/api/vlog/my', header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_victoria') } }, (err, res) => {",
+                  "    const existing = !err && res.code === 200 && res.json().vlogs.find((v) => v.title === title);",
+                  "    if (existing) {",
+                  "        pm.collectionVariables.set('vlog_workshop', existing.id);",
+                  "        pm.collectionVariables.set('created_workshop', 'false');",
+                  "        pm.execution.skipRequest();",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('vlog creat', () => pm.response.to.have.status(201));",
+                  "const created = pm.response.json();",
+                  "pm.collectionVariables.set('vlog_workshop', created.vlog.id);",
+                  "pm.collectionVariables.set('created_workshop', 'true');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Like-uri",
+      "item": [
+        {
+          "name": "xXxL0rDm4k3rxXx dă like la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hampi dă like la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_hampi') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Victoria dă like la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_victoria') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa dă like la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_raffa') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx dă like la Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_workshop'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa dă like la Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_workshop'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_raffa') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hampi dă like la Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_workshop'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_hampi') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa dă like la Assessment Center Vlog IT #1",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_assessment}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_assessment'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_raffa') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Victoria dă like la Assessment Center Vlog IT #1",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_assessment}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_assessment'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_victoria') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hampi dă like la Evrika Vlog IT #2",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_evrika}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_evrika'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_hampi') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx dă like la Ședința generală IT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_sedinta}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Like-ul este un comutator: a doua cerere l-ar retrage. De aceea scriptul de dinainte verifică întâi dacă like-ul există și, dacă da, sare cererea."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_sedinta'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.likedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('like pus', () => pm.expect(pm.response.json().likedByCurrentUser).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Vizualizări",
+      "item": [
+        {
+          "name": "15 vizualizări pentru Ședința generală IT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_sedinta}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 15 vizualizări: 14 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_sedinta') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_sedinta') }) };",
+                  "    for (let i = 1; i < 15; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('15 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(15));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9 vizualizări pentru Țestoasa testează tastaturi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_review}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 9 vizualizări: 8 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_review') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_review') }) };",
+                  "    for (let i = 1; i < 9; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('9 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(9));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "64 vizualizări pentru Assessment Center Vlog IT #1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_assessment}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 64 vizualizări: 63 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_assessment') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_assessment') }) };",
+                  "    for (let i = 1; i < 64; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('64 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(64));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 vizualizări pentru Evrika Vlog IT #2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_evrika}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 41 vizualizări: 40 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_evrika') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_evrika') }) };",
+                  "    for (let i = 1; i < 41; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('41 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(41));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "128 vizualizări pentru Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 128 vizualizări: 127 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_maraton') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_maraton') }) };",
+                  "    for (let i = 1; i < 128; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('128 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(128));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "87 vizualizări pentru Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "view"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adaugă 87 vizualizări: 86 din scriptul de dinainte și una din cererea însăși. Rulează doar când vlogul a fost creat în această rulare, ca numărul să nu crească la fiecare rulare."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "if (pm.collectionVariables.get('created_workshop') === 'true') {",
+                  "    const body = { mode: 'raw', raw: JSON.stringify({ vlogId: pm.collectionVariables.get('vlog_workshop') }) };",
+                  "    for (let i = 1; i < 87; i++) {",
+                  "        pm.sendRequest({ url: base + '/api/vlog/view', method: 'POST', header: { 'Content-Type': 'application/json' }, body });",
+                  "    }",
+                  "} else {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('87 vizualizari', () => pm.expect(pm.response.json().views).to.be.at.least(87));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Comentarii",
+      "item": [
+        {
+          "name": "Hampi comentează la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\",\n  \"text\": \"Data viitoare îl batem pe Bolt.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Data viitoare îl batem pe Bolt.\";",
+                  "const userId = pm.collectionVariables.get('userId_hampi');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Victoria comentează la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\",\n  \"text\": \"Ce formă, băieți!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Ce formă, băieți!\";",
+                  "const userId = pm.collectionVariables.get('userId_victoria');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx comentează la Raffa & Hampi vs Usain Bolt Vlog IT #66",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_maraton}}\",\n  \"text\": \"Hatz cu vlog!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Hatz cu vlog!\";",
+                  "const userId = pm.collectionVariables.get('userId_demo');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx comentează la Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\",\n  \"text\": \"Cel mai fain workshop de până acum.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Cel mai fain workshop de până acum.\";",
+                  "const userId = pm.collectionVariables.get('userId_demo');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_workshop') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa comentează la Vlog IT de la workshop",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_workshop}}\",\n  \"text\": \"Țestoasa de pe catedră e vedeta.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Țestoasa de pe catedră e vedeta.\";",
+                  "const userId = pm.collectionVariables.get('userId_raffa');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_workshop') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Victoria comentează la Assessment Center Vlog IT #1",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_assessment}}\",\n  \"text\": \"Ce seară!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Ce seară!\";",
+                  "const userId = pm.collectionVariables.get('userId_victoria');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_assessment') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raffa comentează la Evrika Vlog IT #2",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "comment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vlogId\": \"{{vlog_evrika}}\",\n  \"text\": \"Selfie de 10 din 10.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Se sare dacă același utilizator a lăsat deja același comentariu."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "const text = \"Selfie de 10 din 10.\";",
+                  "const userId = pm.collectionVariables.get('userId_raffa');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_evrika') }, (err, res) => {",
+                  "    const exists = !err && res.code === 200 && res.json().comments.some((c) => c.text === text && c.userId === userId);",
+                  "    if (exists) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comentariu adaugat', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Abonări",
+      "item": [
+        {
+          "name": "Raffa se abonează la xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_raffa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_demo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_review'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_raffa') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hampi se abonează la xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_demo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_review'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_hampi') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Victoria se abonează la xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_victoria}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_demo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_review'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_victoria') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx se abonează la Raffa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_raffa}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hampi se abonează la Raffa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_hampi}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_raffa}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_maraton'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_hampi') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "xXxL0rDm4k3rxXx se abonează la Victoria",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channelId\": \"{{userId_victoria}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Abonarea este tot un comutator, așa că scriptul de dinainte o sare dacă abonarea există."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.variables.replaceIn('{{baseUrl}}');",
+                  "pm.sendRequest({ url: base + '/api/vlog/get?id=' + pm.collectionVariables.get('vlog_sedinta'), header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token_demo') } }, (err, res) => {",
+                  "    if (!err && res.code === 200 && res.json().vlog.author.subscribedByCurrentUser) pm.execution.skipRequest();",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('abonat', () => pm.expect(pm.response.json().subscribed).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Verificare",
+      "item": [
+        {
+          "name": "Most liked",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/best",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "best"
+              ]
+            },
+            "description": "Primul loc trebuie să fie maratonul, cu 4 like-uri."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const vlogs = pm.response.json().vlogs;",
+                  "pm.test('maratonul este primul', () => pm.expect(vlogs[0].title).to.equal(\"Raffa & Hampi vs Usain Bolt Vlog IT #66\"));",
+                  "pm.test('are 4 like-uri', () => pm.expect(vlogs[0].likesCount).to.equal(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Toate vlogurile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/vlog/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vlog",
+                "list"
+              ]
+            },
+            "description": "Lista din pagina de vloguri."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cel putin 6 vloguri', () => pm.expect(pm.response.json().vlogs.length).to.be.at.least(6));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profilul xXxL0rDm4k3rxXx",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_demo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/get",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "get"
+              ]
+            },
+            "description": "Contul de prezentare: 3 abonați și poză de profil."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const user = pm.response.json().user;",
+                  "pm.test('3 abonati', () => pm.expect(user.subscribersCount).to.equal(3));",
+                  "pm.test('are poza de profil', () => pm.expect(user.avatarUploadId).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:2011"
+    },
+    {
+      "key": "password",
+      "value": "Demo12345"
+    },
+    {
+      "key": "token_demo",
+      "value": ""
+    },
+    {
+      "key": "userId_demo",
+      "value": ""
+    },
+    {
+      "key": "token_raffa",
+      "value": ""
+    },
+    {
+      "key": "userId_raffa",
+      "value": ""
+    },
+    {
+      "key": "token_hampi",
+      "value": ""
+    },
+    {
+      "key": "userId_hampi",
+      "value": ""
+    },
+    {
+      "key": "token_victoria",
+      "value": ""
+    },
+    {
+      "key": "userId_victoria",
+      "value": ""
+    },
+    {
+      "key": "vlog_sedinta",
+      "value": ""
+    },
+    {
+      "key": "created_sedinta",
+      "value": ""
+    },
+    {
+      "key": "vlog_review",
+      "value": ""
+    },
+    {
+      "key": "created_review",
+      "value": ""
+    },
+    {
+      "key": "vlog_assessment",
+      "value": ""
+    },
+    {
+      "key": "created_assessment",
+      "value": ""
+    },
+    {
+      "key": "vlog_evrika",
+      "value": ""
+    },
+    {
+      "key": "created_evrika",
+      "value": ""
+    },
+    {
+      "key": "vlog_maraton",
+      "value": ""
+    },
+    {
+      "key": "created_maraton",
+      "value": ""
+    },
+    {
+      "key": "vlog_workshop",
+      "value": ""
+    },
+    {
+      "key": "created_workshop",
+      "value": ""
+    }
+  ]
+}
